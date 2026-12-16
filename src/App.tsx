@@ -184,7 +184,7 @@ export function App() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`relative flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-medium transition ${
+                className={`relative flex flex-col items-center justify-center py-2.5 gap-1 text-11 font-medium transition ${
                   active ? 'text-emerald-400' : 'text-zinc-500 hover:text-zinc-300'
                 }`}
               >

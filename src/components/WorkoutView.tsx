@@ -205,7 +205,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     return (
                       <span
                         key={`${pe.exerciseId}_${i}`}
-                        className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-950 text-zinc-300 border border-zinc-800"
+                        className="text-11 px-2.5 py-1 rounded-lg bg-zinc-950 text-zinc-300 border border-zinc-800"
                       >
                         {ex.name}
                       </span>
@@ -349,7 +349,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     <span className="font-mono text-base font-bold text-emerald-400 ml-1">
                       {formatDuration(restRemaining)}
                     </span>
-                    <span className="text-[11px] text-zinc-500 ml-1.5">
+                    <span className="text-11 text-zinc-500 ml-1.5">
                       / {formatDuration(restTotal)}
                     </span>
                   </>
@@ -442,7 +442,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
               )}
 
               {/* Set Table Header */}
-              <div className="grid grid-cols-[32px_1fr_74px_64px_46px] gap-2 text-[11px] text-zinc-500 px-1 text-center">
+              <div className="grid grid-cols-[24px_minmax(0,1fr)_76px_62px_44px] gap-1.5 text-11 text-zinc-500 px-1 text-center">
                 <span>組</span>
                 <span className="text-left">上次</span>
                 <span>重量(kg)</span>
@@ -457,7 +457,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                   return (
                     <div
                       key={set.id}
-                      className={`grid grid-cols-[32px_1fr_74px_64px_46px] gap-2 items-center rounded-xl p-1.5 transition ${
+                      className={`grid grid-cols-[24px_minmax(0,1fr)_76px_62px_44px] gap-1.5 items-center rounded-xl p-1.5 transition ${
                         set.completed
                           ? 'bg-emerald-500/10 border border-emerald-500/25'
                           : 'bg-zinc-950/60 border border-zinc-800/80'
@@ -618,7 +618,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                   <MuscleSvgIcon group={ex.muscleGroup} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-zinc-100 truncate">{ex.name}</p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-11 text-zinc-500">
                       {MUSCLE_META[ex.muscleGroup].label}・{EQUIPMENT_LABELS[ex.equipment]}
                     </p>
                   </div>

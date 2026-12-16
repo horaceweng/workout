@@ -130,15 +130,15 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       {/* Summary Stats */}
       <div className="grid grid-cols-3 gap-2.5">
         <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-3.5">
-          <p className="text-[11px] text-zinc-400">近 7 天訓練</p>
+          <p className="text-11 text-zinc-400">近 7 天訓練</p>
           <p className="text-xl font-bold text-emerald-400 mt-1">{stats.weeklyCount} 次</p>
         </div>
         <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-3.5">
-          <p className="text-[11px] text-zinc-400">累積次數</p>
+          <p className="text-11 text-zinc-400">累積次數</p>
           <p className="text-xl font-bold text-zinc-100 mt-1">{sessions.length} 次</p>
         </div>
         <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-3.5">
-          <p className="text-[11px] text-zinc-400">總訓練容量</p>
+          <p className="text-11 text-zinc-400">總訓練容量</p>
           <p className="text-lg font-bold text-zinc-100 mt-1 truncate">
             {stats.totalVolume >= 1000
               ? `${(stats.totalVolume / 1000).toFixed(1)}t`
@@ -203,7 +203,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   <p className="text-sm font-bold text-zinc-100">
                     {weight} kg × {reps}
                   </p>
-                  <p className="text-[11px] text-zinc-500">1RM ≈ {est1RM} kg</p>
+                  <p className="text-11 text-zinc-500">1RM ≈ {est1RM} kg</p>
                 </div>
               </div>
             ))}

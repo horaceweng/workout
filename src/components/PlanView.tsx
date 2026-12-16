@@ -195,7 +195,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
                                 <p className="text-sm font-semibold text-zinc-100 truncate">
                                   {ex.name}
                                 </p>
-                                <p className="text-[11px] text-zinc-500">
+                                <p className="text-11 text-zinc-500">
                                   {MUSCLE_META[ex.muscleGroup].label}・
                                   {EQUIPMENT_LABELS[ex.equipment]}
                                 </p>
@@ -217,7 +217,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
 
                           <div className="grid grid-cols-4 gap-2 text-xs">
                             <label className="block">
-                              <span className="text-[10px] text-zinc-500 block mb-0.5">組數</span>
+                              <span className="text-2xs text-zinc-500 block mb-0.5">組數</span>
                               <input
                                 type="number"
                                 min={1}
@@ -236,7 +236,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
                               />
                             </label>
                             <label className="block">
-                              <span className="text-[10px] text-zinc-500 block mb-0.5">最少下</span>
+                              <span className="text-2xs text-zinc-500 block mb-0.5">最少下</span>
                               <input
                                 type="number"
                                 min={1}
@@ -255,7 +255,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
                               />
                             </label>
                             <label className="block">
-                              <span className="text-[10px] text-zinc-500 block mb-0.5">最多下</span>
+                              <span className="text-2xs text-zinc-500 block mb-0.5">最多下</span>
                               <input
                                 type="number"
                                 min={1}
@@ -274,7 +274,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
                               />
                             </label>
                             <label className="block">
-                              <span className="text-[10px] text-zinc-500 block mb-0.5">休息(秒)</span>
+                              <span className="text-2xs text-zinc-500 block mb-0.5">休息(秒)</span>
                               <input
                                 type="number"
                                 min={15}
@@ -368,7 +368,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
                   <MuscleSvgIcon group={ex.muscleGroup} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-zinc-100 truncate">{ex.name}</p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-11 text-zinc-500">
                       {MUSCLE_META[ex.muscleGroup].label}・{EQUIPMENT_LABELS[ex.equipment]}
                     </p>
                   </div>
