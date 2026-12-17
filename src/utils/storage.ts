@@ -1,5 +1,6 @@
 import {
   ActiveWorkoutDraft,
+  DifficultyLevel,
   Exercise,
   LoggedSet,
   WorkoutPlanDay,
@@ -13,6 +14,7 @@ const KEYS = {
   ACTIVE_DRAFT: 'ironlog_active_draft_v1',
   CUSTOM_EXERCISES: 'ironlog_custom_exercises_v1',
   VIDEO_OVERRIDES: 'ironlog_video_overrides_v1',
+  PLAN_LEVEL_FILTER: 'ironlog_plan_level_v1',
 } as const;
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -34,11 +36,24 @@ function safeWrite<T>(key: string, value: T): void {
 }
 
 export function loadPlans(): WorkoutPlanDay[] {
-  return safeRead<WorkoutPlanDay[]>(KEYS.PLANS, DEFAULT_PLAN_DAYS);
+  const saved = safeRead<WorkoutPlanDay[] | null>(KEYS.PLANS, null);
+  if (!saved) return DEFAULT_PLAN_DAYS;
+  return saved.map((p) => ({
+    ...p,
+    level: p.level ?? 'intermediate',
+  }));
 }
 
 export function savePlans(plans: WorkoutPlanDay[]): void {
   safeWrite(KEYS.PLANS, plans);
+}
+
+export function loadSelectedPlanLevel(): DifficultyLevel | 'all' {
+  return safeRead<DifficultyLevel | 'all'>(KEYS.PLAN_LEVEL_FILTER, 'all');
+}
+
+export function saveSelectedPlanLevel(level: DifficultyLevel | 'all'): void {
+  safeWrite(KEYS.PLAN_LEVEL_FILTER, level);
 }
 
 export function loadSessions(): WorkoutSession[] {

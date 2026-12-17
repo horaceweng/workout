@@ -15,12 +15,13 @@ import {
 } from 'lucide-react';
 import {
   ActiveWorkoutDraft,
+  DifficultyLevel,
   Exercise,
   LoggedExercise,
   WorkoutPlanDay,
   WorkoutSession,
 } from '../types';
-import { EQUIPMENT_LABELS, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
+import { EQUIPMENT_LABELS, LEVEL_META, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
 import {
   getLastExerciseSets,
   getProgressiveOverloadHint,
@@ -29,6 +30,8 @@ import { ExerciseDetailModal } from './ExerciseDetailModal';
 
 interface WorkoutViewProps {
   plans: WorkoutPlanDay[];
+  selectedLevel: DifficultyLevel | 'all';
+  onSelectLevel: (level: DifficultyLevel | 'all') => void;
   exercises: Exercise[];
   sessions: WorkoutSession[];
   draft: ActiveWorkoutDraft | null;
@@ -74,6 +77,8 @@ function playRestChime(): void {
 
 export const WorkoutView: React.FC<WorkoutViewProps> = ({
   plans,
+  selectedLevel,
+  onSelectLevel,
   exercises,
   sessions,
   draft,
@@ -139,12 +144,24 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
 
   // ==================== IDLE / START SCREEN ====================
   if (!draft) {
+    const filteredPlans =
+      selectedLevel === 'all'
+        ? plans
+        : plans.filter((p) => (p.level ?? 'intermediate') === selectedLevel);
+
+    const levelOptions: Array<{ id: DifficultyLevel | 'all'; label: string }> = [
+      { id: 'all', label: '全部等級' },
+      { id: 'beginner', label: '基礎' },
+      { id: 'intermediate', label: '中階' },
+      { id: 'advanced', label: '高階' },
+    ];
+
     return (
       <div className="space-y-5 pb-24">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-zinc-100">今日訓練</h1>
-            <p className="text-xs text-zinc-400">選擇課表一鍵開練，或開始自由訓練</p>
+            <p className="text-xs text-zinc-400">選擇等級與課表一鍵開練，或開始自由訓練</p>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
             <Flame className="w-3.5 h-3.5 text-orange-400" />
@@ -160,24 +177,79 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
           開始空白自由訓練
         </button>
 
+        {/* Daily Plan Level Selector */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              今日課表等級
+            </h2>
+            <span className="text-11 text-zinc-500">
+              顯示 {filteredPlans.length} / {plans.length} 個課表
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {levelOptions.map((opt) => {
+              const isActive = selectedLevel === opt.id;
+              const activeClass =
+                opt.id === 'all'
+                  ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
+                  : LEVEL_META[opt.id].activeClass;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => onSelectLevel(opt.id)}
+                  className={`py-2 rounded-xl text-xs font-semibold border transition ${
+                    isActive
+                      ? activeClass
+                      : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             我的訓練課表
           </h2>
-          {plans.map((plan) => {
-            const overloadCount = plan.exercises.filter((pe) =>
-              getProgressiveOverloadHint(pe.exerciseId, pe.targetRepsMax, sessions),
-            ).length;
-
-            return (
-              <div
-                key={plan.id}
-                className="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-3"
+          {filteredPlans.length === 0 ? (
+            <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-center space-y-3">
+              <p className="text-sm text-zinc-400">
+                此等級目前沒有課表，可至「課表」分頁新增或恢復預設三級課表。
+              </p>
+              <button
+                onClick={() => onSelectLevel('all')}
+                className="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-semibold"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-bold text-zinc-100">{plan.name}</h3>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                顯示全部等級
+              </button>
+            </div>
+          ) : (
+            filteredPlans.map((plan) => {
+              const overloadCount = plan.exercises.filter((pe) =>
+                getProgressiveOverloadHint(pe.exerciseId, pe.targetRepsMax, sessions),
+              ).length;
+              const planLevel = plan.level ?? 'intermediate';
+
+              return (
+                <div
+                  key={plan.id}
+                  className="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`text-11 px-2 py-0.5 rounded-full border font-semibold ${LEVEL_META[planLevel].badgeClass}`}
+                        >
+                          {LEVEL_META[planLevel].label}
+                        </span>
+                        <h3 className="text-base font-bold text-zinc-100">{plan.name}</h3>
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-1">
                       {plan.exercises.length} 個動作・
                       {plan.exercises.reduce((s, e) => s + e.targetSets, 0)} 組
                     </p>
@@ -214,7 +286,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                 </div>
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </div>
     );

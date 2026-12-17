@@ -1,5 +1,26 @@
 import React from 'react';
-import { EquipmentType, MuscleGroup } from '../types';
+import { DifficultyLevel, EquipmentType, MuscleGroup } from '../types';
+
+export const LEVEL_META: Record<
+  DifficultyLevel,
+  { label: string; badgeClass: string; activeClass: string }
+> = {
+  beginner: {
+    label: '基礎',
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    activeClass: 'bg-emerald-500 text-zinc-950 border-emerald-500',
+  },
+  intermediate: {
+    label: '中階',
+    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    activeClass: 'bg-amber-400 text-zinc-950 border-amber-400',
+  },
+  advanced: {
+    label: '高階',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    activeClass: 'bg-rose-500 text-white border-rose-500',
+  },
+};
 
 export const MUSCLE_META: Record<
   MuscleGroup,

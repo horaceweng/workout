@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronRight, Plus, Search, X } from 'lucide-react';
-import { EquipmentType, Exercise, MuscleGroup, WorkoutSession } from '../types';
-import { EQUIPMENT_LABELS, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
+import { DifficultyLevel, EquipmentType, Exercise, MuscleGroup, WorkoutSession } from '../types';
+import { EQUIPMENT_LABELS, LEVEL_META, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
 import { ExerciseDetailModal } from './ExerciseDetailModal';
 
 interface ExercisesViewProps {
@@ -29,6 +29,14 @@ const EQUIPMENT_FILTERS: Array<{ id: EquipmentType | 'all'; label: string }> = [
   { id: 'cable', label: '滑輪纜繩' },
   { id: 'machine', label: '機械器材' },
   { id: 'bodyweight', label: '徒手' },
+  { id: 'kettlebell', label: '壺鈴' },
+];
+
+const LEVEL_FILTERS: Array<{ id: DifficultyLevel | 'all'; label: string }> = [
+  { id: 'all', label: '全部難度' },
+  { id: 'beginner', label: '基礎' },
+  { id: 'intermediate', label: '中階' },
+  { id: 'advanced', label: '高階' },
 ];
 
 export const ExercisesView: React.FC<ExercisesViewProps> = ({
@@ -41,6 +49,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
   const [query, setQuery] = useState('');
   const [muscleFilter, setMuscleFilter] = useState<MuscleGroup | 'all'>('all');
   const [eqFilter, setEqFilter] = useState<EquipmentType | 'all'>('all');
+  const [levelFilter, setLevelFilter] = useState<DifficultyLevel | 'all'>('all');
   const [selected, setSelected] = useState<Exercise | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -49,6 +58,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
   const [newEnName, setNewEnName] = useState('');
   const [newMuscle, setNewMuscle] = useState<MuscleGroup>('chest');
   const [newEquipment, setNewEquipment] = useState<EquipmentType>('machine');
+  const [newLevel, setNewLevel] = useState<DifficultyLevel>('beginner');
   const [newStep, setNewStep] = useState('');
 
   const filtered = useMemo(() => {
@@ -56,6 +66,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
     return exercises.filter((ex) => {
       if (muscleFilter !== 'all' && ex.muscleGroup !== muscleFilter) return false;
       if (eqFilter !== 'all' && ex.equipment !== eqFilter) return false;
+      if (levelFilter !== 'all' && ex.level !== levelFilter) return false;
       if (!q) return true;
       return (
         ex.name.toLowerCase().includes(q) ||
@@ -63,7 +74,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         ex.secondaryMuscles.some((m) => m.toLowerCase().includes(q))
       );
     });
-  }, [exercises, query, muscleFilter, eqFilter]);
+  }, [exercises, query, muscleFilter, eqFilter, levelFilter]);
 
   const handleCreateCustom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +86,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       muscleGroup: newMuscle,
       secondaryMuscles: [],
       equipment: newEquipment,
-      level: 'beginner',
+      level: newLevel,
       steps: newStep.trim() ? [newStep.trim()] : ['保持核心穩定，依目標肌群控制離心與向心發力。'],
       tips: [],
       commonMistakes: [],
@@ -85,6 +96,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
     onAddCustomExercise(custom);
     setNewName('');
     setNewEnName('');
+    setNewLevel('beginner');
     setNewStep('');
     setShowAddModal(false);
   };
@@ -96,7 +108,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         <div>
           <h1 className="text-xl font-bold text-zinc-100">動作百科庫</h1>
           <p className="text-xs text-zinc-400">
-            收錄 {exercises.length} 個健身房動作・點擊查看步驟與姿勢圖
+            收錄 {exercises.length} 個健身房動作（顯示 {filtered.length} 個）・點擊查看步驟與姿勢圖
           </p>
         </div>
         <button
@@ -154,6 +166,29 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         ))}
       </div>
 
+      {/* Level Filter */}
+      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {LEVEL_FILTERS.map((f) => {
+          const activeClass =
+            f.id === 'all'
+              ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
+              : LEVEL_META[f.id].activeClass;
+          return (
+            <button
+              key={f.id}
+              onClick={() => setLevelFilter(f.id)}
+              className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+                levelFilter === f.id
+                  ? activeClass
+                  : 'bg-zinc-900/60 text-zinc-400 border-zinc-800/80 hover:text-zinc-200'
+              }`}
+            >
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Exercise List */}
       <div className="space-y-2.5">
         {filtered.length === 0 ? (
@@ -182,7 +217,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     )}
                   </div>
                   <p className="text-xs text-zinc-500 truncate mt-0.5">{ex.enName}</p>
-                  <div className="flex items-center gap-2 mt-1.5">
+                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                     <span
                       className={`text-11 px-2 py-0.5 rounded-full border ${meta.badgeClass}`}
                     >
@@ -190,6 +225,11 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     </span>
                     <span className="text-11 px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
                       {EQUIPMENT_LABELS[ex.equipment]}
+                    </span>
+                    <span
+                      className={`text-11 px-2 py-0.5 rounded-full border ${LEVEL_META[ex.level].badgeClass}`}
+                    >
+                      {LEVEL_META[ex.level].label}
                     </span>
                   </div>
                 </div>
@@ -280,6 +320,25 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-zinc-400 block mb-1">動作難度</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['beginner', 'intermediate', 'advanced'] as DifficultyLevel[]).map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setNewLevel(lvl)}
+                      className={`py-2 rounded-xl text-xs font-semibold border transition ${
+                        newLevel === lvl
+                          ? LEVEL_META[lvl].activeClass
+                          : 'bg-zinc-950 text-zinc-400 border-zinc-800'
+                      }`}
+                    >
+                      {LEVEL_META[lvl].label}
+                    </button>
+                  ))}
                 </div>
               </div>
               <div>

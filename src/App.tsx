@@ -3,6 +3,7 @@ import { BarChart3, BookOpen, CalendarDays, Dumbbell } from 'lucide-react';
 import {
   ActiveWorkoutDraft,
   AppTab,
+  DifficultyLevel,
   Exercise,
   WorkoutPlanDay,
   WorkoutSession,
@@ -13,11 +14,13 @@ import {
   loadActiveDraft,
   loadCustomExercises,
   loadPlans,
+  loadSelectedPlanLevel,
   loadSessions,
   loadVideoOverrides,
   saveActiveDraft,
   saveCustomExercises,
   savePlans,
+  saveSelectedPlanLevel,
   saveSessions,
   saveVideoOverride,
 } from './utils/storage';
@@ -29,6 +32,9 @@ import { ProgressView } from './components/ProgressView';
 export function App() {
   const [tab, setTab] = useState<AppTab>('workout');
   const [plans, setPlans] = useState<WorkoutPlanDay[]>(() => loadPlans());
+  const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel | 'all'>(() =>
+    loadSelectedPlanLevel(),
+  );
   const [sessions, setSessions] = useState<WorkoutSession[]>(() => loadSessions());
   const [draft, setDraft] = useState<ActiveWorkoutDraft | null>(() => loadActiveDraft());
   const [customExercises, setCustomExercises] = useState<Exercise[]>(() =>
@@ -46,6 +52,11 @@ export function App() {
   const handleUpdatePlans = (next: WorkoutPlanDay[]) => {
     setPlans(next);
     savePlans(next);
+  };
+
+  const handleSelectLevel = (level: DifficultyLevel | 'all') => {
+    setSelectedLevel(level);
+    saveSelectedPlanLevel(level);
   };
 
   const handleUpdateDraft = (next: ActiveWorkoutDraft | null) => {
@@ -135,6 +146,8 @@ export function App() {
         {tab === 'workout' && (
           <WorkoutView
             plans={plans}
+            selectedLevel={selectedLevel}
+            onSelectLevel={handleSelectLevel}
             exercises={allExercises}
             sessions={sessions}
             draft={draft}
@@ -158,6 +171,8 @@ export function App() {
         {tab === 'plan' && (
           <PlanView
             plans={plans}
+            selectedLevel={selectedLevel}
+            onSelectLevel={handleSelectLevel}
             exercises={allExercises}
             onUpdatePlans={handleUpdatePlans}
             onStartPlan={handleStartPlan}

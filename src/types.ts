@@ -8,6 +8,8 @@ export type EquipmentType =
   | 'bodyweight'
   | 'kettlebell';
 
+export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
+
 export interface Exercise {
   id: string;
   name: string;
@@ -15,7 +17,7 @@ export interface Exercise {
   muscleGroup: MuscleGroup;
   secondaryMuscles: string[];
   equipment: EquipmentType;
-  level: 'beginner' | 'intermediate' | 'advanced';
+  level: DifficultyLevel;
   steps: string[];
   tips: string[];
   commonMistakes: string[];
@@ -35,6 +37,7 @@ export interface PlanExercise {
 export interface WorkoutPlanDay {
   id: string;
   name: string;
+  level?: DifficultyLevel;
   focus: MuscleGroup[];
   exercises: PlanExercise[];
 }

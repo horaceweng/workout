@@ -9,12 +9,14 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Exercise, PlanExercise, WorkoutPlanDay } from '../types';
-import { EQUIPMENT_LABELS, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
+import { DifficultyLevel, Exercise, PlanExercise, WorkoutPlanDay } from '../types';
+import { EQUIPMENT_LABELS, LEVEL_META, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
 import { DEFAULT_PLAN_DAYS } from '../data/defaultPlans';
 
 interface PlanViewProps {
   plans: WorkoutPlanDay[];
+  selectedLevel: DifficultyLevel | 'all';
+  onSelectLevel: (level: DifficultyLevel | 'all') => void;
   exercises: Exercise[];
   onUpdatePlans: (plans: WorkoutPlanDay[]) => void;
   onStartPlan: (planDay: WorkoutPlanDay) => void;
@@ -22,6 +24,8 @@ interface PlanViewProps {
 
 export const PlanView: React.FC<PlanViewProps> = ({
   plans,
+  selectedLevel,
+  onSelectLevel,
   exercises,
   onUpdatePlans,
   onStartPlan,
@@ -30,6 +34,9 @@ export const PlanView: React.FC<PlanViewProps> = ({
   const [pickerPlanId, setPickerPlanId] = useState<string | null>(null);
   const [pickerQuery, setPickerQuery] = useState('');
   const [newDayName, setNewDayName] = useState('');
+  const [newDayLevel, setNewDayLevel] = useState<DifficultyLevel>(
+    selectedLevel === 'all' ? 'beginner' : selectedLevel,
+  );
   const [showNewDay, setShowNewDay] = useState(false);
 
   const exerciseMap = new Map(exercises.map((e) => [e.id, e]));
@@ -60,6 +67,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
     const newDay: WorkoutPlanDay = {
       id: `plan_${Date.now()}`,
       name: newDayName.trim(),
+      level: newDayLevel,
       focus: ['chest'],
       exercises: [],
     };
@@ -67,14 +75,26 @@ export const PlanView: React.FC<PlanViewProps> = ({
     setExpandedId(newDay.id);
     setNewDayName('');
     setShowNewDay(false);
+    if (selectedLevel !== 'all' && selectedLevel !== newDayLevel) {
+      onSelectLevel(newDayLevel);
+    }
   };
 
   const handleResetDefault = () => {
-    if (window.confirm('確定要恢復預設的「推拉腿 (PPL)」課表嗎？目前的課表調整將會被覆蓋。')) {
+    if (
+      window.confirm(
+        '確定要恢復預設的「基礎 / 中階 / 高階」三級課表嗎？目前的課表調整將會被覆蓋。',
+      )
+    ) {
       onUpdatePlans(DEFAULT_PLAN_DAYS);
       setExpandedId(DEFAULT_PLAN_DAYS[0].id);
     }
   };
+
+  const visiblePlans =
+    selectedLevel === 'all'
+      ? plans
+      : plans.filter((p) => (p.level ?? 'intermediate') === selectedLevel);
 
   const filteredPickerExercises = exercises.filter((ex) => {
     const q = pickerQuery.trim().toLowerCase();
@@ -93,12 +113,15 @@ export const PlanView: React.FC<PlanViewProps> = ({
           <button
             onClick={handleResetDefault}
             className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200"
-            title="恢復預設 PPL 課表"
+            title="恢復預設分級課表"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
           <button
-            onClick={() => setShowNewDay(true)}
+            onClick={() => {
+              setNewDayLevel(selectedLevel === 'all' ? 'beginner' : selectedLevel);
+              setShowNewDay(true);
+            }}
             className="flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-bold active:scale-95 transition"
           >
             <Plus className="w-4 h-4" />
@@ -107,52 +130,115 @@ export const PlanView: React.FC<PlanViewProps> = ({
         </div>
       </div>
 
+      {/* Level Filter Tabs */}
+      <div className="grid grid-cols-4 gap-2">
+        {(
+          [
+            { id: 'all', label: '全部等級' },
+            { id: 'beginner', label: '基礎' },
+            { id: 'intermediate', label: '中階' },
+            { id: 'advanced', label: '高階' },
+          ] as Array<{ id: DifficultyLevel | 'all'; label: string }>
+        ).map((opt) => {
+          const isActive = selectedLevel === opt.id;
+          const activeClass =
+            opt.id === 'all'
+              ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
+              : LEVEL_META[opt.id].activeClass;
+          return (
+            <button
+              key={opt.id}
+              onClick={() => onSelectLevel(opt.id)}
+              className={`py-2 rounded-xl text-xs font-semibold border transition ${
+                isActive
+                  ? activeClass
+                  : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+
       {showNewDay && (
         <form
           onSubmit={handleCreateDay}
-          className="flex gap-2 p-3 rounded-2xl bg-zinc-900 border border-zinc-800"
+          className="space-y-3 p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800"
         >
-          <input
-            autoFocus
-            value={newDayName}
-            onChange={(e) => setNewDayName(e.target.value)}
-            placeholder="輸入課表名稱（如：上肢訓練日）"
-            className="flex-1 rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-zinc-100"
-          />
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-bold"
-          >
-            建立
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowNewDay(false)}
-            className="p-2 rounded-xl bg-zinc-800 text-zinc-400"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex gap-2">
+            <input
+              autoFocus
+              value={newDayName}
+              onChange={(e) => setNewDayName(e.target.value)}
+              placeholder="輸入課表名稱（如：上肢訓練日）"
+              className="flex-1 rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-zinc-100"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-bold"
+            >
+              建立
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowNewDay(false)}
+              className="p-2 rounded-xl bg-zinc-800 text-zinc-400"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-zinc-400">等級：</span>
+            {(['beginner', 'intermediate', 'advanced'] as DifficultyLevel[]).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setNewDayLevel(lvl)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition ${
+                  newDayLevel === lvl
+                    ? LEVEL_META[lvl].activeClass
+                    : 'bg-zinc-950 text-zinc-400 border-zinc-800'
+                }`}
+              >
+                {LEVEL_META[lvl].label}
+              </button>
+            ))}
+          </div>
         </form>
       )}
 
       {/* Plan Days */}
       <div className="space-y-3">
-        {plans.map((plan) => {
-          const isOpen = expandedId === plan.id;
-          return (
-            <div
-              key={plan.id}
-              className="rounded-2xl bg-zinc-900/90 border border-zinc-800 overflow-hidden"
-            >
-              {/* Plan Header */}
-              <div className="flex items-center justify-between p-4 gap-2">
-                <button
-                  onClick={() => setExpandedId(isOpen ? null : plan.id)}
-                  className="flex-1 flex items-center justify-between text-left min-w-0"
-                >
-                  <div className="min-w-0">
-                    <h2 className="text-base font-bold text-zinc-100 truncate">{plan.name}</h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+        {visiblePlans.length === 0 ? (
+          <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-center space-y-2">
+            <p className="text-sm text-zinc-400">此等級目前沒有課表，可點擊右上方「新增課表」或「恢復預設」。</p>
+          </div>
+        ) : (
+          visiblePlans.map((plan) => {
+            const isOpen = expandedId === plan.id;
+            const planLevel = plan.level ?? 'intermediate';
+            return (
+              <div
+                key={plan.id}
+                className="rounded-2xl bg-zinc-900/90 border border-zinc-800 overflow-hidden"
+              >
+                {/* Plan Header */}
+                <div className="flex items-center justify-between p-4 gap-2">
+                  <button
+                    onClick={() => setExpandedId(isOpen ? null : plan.id)}
+                    className="flex-1 flex items-center justify-between text-left min-w-0"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-11 px-2 py-0.5 rounded-full border font-semibold flex-shrink-0 ${LEVEL_META[planLevel].badgeClass}`}
+                        >
+                          {LEVEL_META[planLevel].label}
+                        </span>
+                        <h2 className="text-base font-bold text-zinc-100 truncate">{plan.name}</h2>
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-1">
                       {plan.exercises.length} 個動作・預估{' '}
                       {plan.exercises.reduce((acc, e) => acc + e.targetSets, 0)} 總組數
                     </p>
@@ -175,6 +261,30 @@ export const PlanView: React.FC<PlanViewProps> = ({
               {/* Expanded Plan Exercises */}
               {isOpen && (
                 <div className="border-t border-zinc-800/80 p-3.5 space-y-3 bg-zinc-950/40">
+                  {/* Plan Level Switcher */}
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <span className="text-xs text-zinc-400">課表等級</span>
+                    <div className="flex gap-1.5">
+                      {(['beginner', 'intermediate', 'advanced'] as DifficultyLevel[]).map(
+                        (lvl) => (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() =>
+                              updatePlan(plan.id, (p) => ({ ...p, level: lvl }))
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-11 font-semibold border transition ${
+                              planLevel === lvl
+                                ? LEVEL_META[lvl].activeClass
+                                : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                            }`}
+                          >
+                            {LEVEL_META[lvl].label}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  </div>
                   {plan.exercises.length === 0 ? (
                     <p className="text-xs text-zinc-500 text-center py-4">
                       尚未加入動作，點擊下方按鈕新增。
@@ -324,7 +434,8 @@ export const PlanView: React.FC<PlanViewProps> = ({
               )}
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {/* Exercise Picker Modal */}
@@ -369,7 +480,8 @@ export const PlanView: React.FC<PlanViewProps> = ({
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-zinc-100 truncate">{ex.name}</p>
                     <p className="text-11 text-zinc-500">
-                      {MUSCLE_META[ex.muscleGroup].label}・{EQUIPMENT_LABELS[ex.equipment]}
+                      {MUSCLE_META[ex.muscleGroup].label}・{EQUIPMENT_LABELS[ex.equipment]}・
+                      {LEVEL_META[ex.level].label}
                     </p>
                   </div>
                   <Plus className="w-4 h-4 text-emerald-400" />

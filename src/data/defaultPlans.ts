@@ -1,9 +1,149 @@
 import { WorkoutPlanDay } from '../types';
 
 export const DEFAULT_PLAN_DAYS: WorkoutPlanDay[] = [
+  // ==================== 基礎課表 (BEGINNER) ====================
+  {
+    id: 'beg-full-a',
+    name: '基礎全身 A（推＋腿）',
+    level: 'beginner',
+    focus: ['legs', 'chest', 'back', 'shoulders', 'core'],
+    exercises: [
+      {
+        exerciseId: 'Goblet_Squat',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Dumbbell_Bench_Press',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Seated_Cable_Rows',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 75,
+      },
+      {
+        exerciseId: 'Dumbbell_Shoulder_Press',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 75,
+      },
+      {
+        exerciseId: 'Plank',
+        targetSets: 3,
+        targetRepsMin: 30,
+        targetRepsMax: 45,
+        restSeconds: 60,
+      },
+    ],
+  },
+  {
+    id: 'beg-full-b',
+    name: '基礎全身 B（拉＋臀腿）',
+    level: 'beginner',
+    focus: ['legs', 'back', 'chest', 'core'],
+    exercises: [
+      {
+        exerciseId: 'Leg_Press',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 15,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Wide-Grip_Lat_Pulldown',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 75,
+      },
+      {
+        exerciseId: 'Dumbbell_Lunges',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 75,
+      },
+      {
+        exerciseId: 'Butterfly',
+        targetSets: 3,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        restSeconds: 60,
+      },
+      {
+        exerciseId: 'Cable_Crunch',
+        targetSets: 3,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        restSeconds: 60,
+      },
+    ],
+  },
+  {
+    id: 'beg-upper-arms',
+    name: '基礎上肢與核心強化',
+    level: 'beginner',
+    focus: ['chest', 'back', 'shoulders', 'arms', 'core'],
+    exercises: [
+      {
+        exerciseId: 'Incline_Dumbbell_Press',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'One-Arm_Dumbbell_Row',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 75,
+      },
+      {
+        exerciseId: 'Side_Lateral_Raise',
+        targetSets: 3,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        restSeconds: 60,
+      },
+      {
+        exerciseId: 'Dumbbell_Bicep_Curl',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        restSeconds: 60,
+      },
+      {
+        exerciseId: 'Triceps_Pushdown_-_Rope_Attachment',
+        targetSets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 15,
+        restSeconds: 60,
+      },
+      {
+        exerciseId: 'Russian_Twist',
+        targetSets: 3,
+        targetRepsMin: 16,
+        targetRepsMax: 20,
+        restSeconds: 45,
+      },
+    ],
+  },
+
+  // ==================== 中階課表 (INTERMEDIATE) ====================
   {
     id: 'ppl-push',
-    name: '推日（胸 / 肩 / 三頭）',
+    name: '中階推日（胸 / 肩 / 三頭）',
+    level: 'intermediate',
     focus: ['chest', 'shoulders', 'arms'],
     exercises: [
       {
@@ -52,7 +192,8 @@ export const DEFAULT_PLAN_DAYS: WorkoutPlanDay[] = [
   },
   {
     id: 'ppl-pull',
-    name: '拉日（背 / 後束 / 二頭）',
+    name: '中階拉日（背 / 後束 / 二頭）',
+    level: 'intermediate',
     focus: ['back', 'shoulders', 'arms'],
     exercises: [
       {
@@ -101,7 +242,8 @@ export const DEFAULT_PLAN_DAYS: WorkoutPlanDay[] = [
   },
   {
     id: 'ppl-legs',
-    name: '腿與核心日（股四 / 腿後 / 核心）',
+    name: '中階腿與核心日（股四 / 腿後 / 核心）',
+    level: 'intermediate',
     focus: ['legs', 'core'],
     exercises: [
       {
@@ -145,6 +287,165 @@ export const DEFAULT_PLAN_DAYS: WorkoutPlanDay[] = [
         targetRepsMin: 12,
         targetRepsMax: 15,
         restSeconds: 60,
+      },
+    ],
+  },
+
+  // ==================== 高階課表 (ADVANCED) ====================
+  {
+    id: 'adv-push',
+    name: '高階推日（大重量胸肩＋三頭）',
+    level: 'advanced',
+    focus: ['chest', 'shoulders', 'arms'],
+    exercises: [
+      {
+        exerciseId: 'Paused_Barbell_Bench_Press',
+        targetSets: 4,
+        targetRepsMin: 4,
+        targetRepsMax: 6,
+        restSeconds: 180,
+      },
+      {
+        exerciseId: 'Incline_Barbell_Bench_Press',
+        targetSets: 4,
+        targetRepsMin: 6,
+        targetRepsMax: 8,
+        restSeconds: 120,
+      },
+      {
+        exerciseId: 'Weighted_Dips_Chest',
+        targetSets: 3,
+        targetRepsMin: 6,
+        targetRepsMax: 10,
+        restSeconds: 120,
+      },
+      {
+        exerciseId: 'Barbell_Shoulder_Press',
+        targetSets: 4,
+        targetRepsMin: 5,
+        targetRepsMax: 8,
+        restSeconds: 120,
+      },
+      {
+        exerciseId: 'Close-Grip_Barbell_Bench_Press',
+        targetSets: 3,
+        targetRepsMin: 6,
+        targetRepsMax: 10,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Cable_Lateral_Raise',
+        targetSets: 4,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        restSeconds: 60,
+      },
+    ],
+  },
+  {
+    id: 'adv-pull',
+    name: '高階拉日（硬舉＋背部厚度）',
+    level: 'advanced',
+    focus: ['back', 'shoulders', 'arms', 'core'],
+    exercises: [
+      {
+        exerciseId: 'Barbell_Deadlift',
+        targetSets: 4,
+        targetRepsMin: 3,
+        targetRepsMax: 5,
+        restSeconds: 180,
+      },
+      {
+        exerciseId: 'Pendlay_Row',
+        targetSets: 4,
+        targetRepsMin: 6,
+        targetRepsMax: 8,
+        restSeconds: 120,
+      },
+      {
+        exerciseId: 'Pullups',
+        targetSets: 4,
+        targetRepsMin: 6,
+        targetRepsMax: 10,
+        restSeconds: 120,
+      },
+      {
+        exerciseId: 'T-Bar_Row',
+        targetSets: 3,
+        targetRepsMin: 8,
+        targetRepsMax: 10,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Face_Pull',
+        targetSets: 3,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        restSeconds: 60,
+      },
+      {
+        exerciseId: 'Incline_Dumbbell_Curl',
+        targetSets: 3,
+        targetRepsMin: 8,
+        targetRepsMax: 12,
+        restSeconds: 60,
+      },
+      {
+        exerciseId: 'Toes_to_Bar',
+        targetSets: 3,
+        targetRepsMin: 8,
+        targetRepsMax: 12,
+        restSeconds: 75,
+      },
+    ],
+  },
+  {
+    id: 'adv-legs',
+    name: '高階腿與核心日（前後蹲＋爆發）',
+    level: 'advanced',
+    focus: ['legs', 'core'],
+    exercises: [
+      {
+        exerciseId: 'Barbell_Squat',
+        targetSets: 4,
+        targetRepsMin: 4,
+        targetRepsMax: 6,
+        restSeconds: 180,
+      },
+      {
+        exerciseId: 'Front_Barbell_Squat',
+        targetSets: 3,
+        targetRepsMin: 6,
+        targetRepsMax: 8,
+        restSeconds: 150,
+      },
+      {
+        exerciseId: 'Sumo_Deadlift',
+        targetSets: 3,
+        targetRepsMin: 5,
+        targetRepsMax: 8,
+        restSeconds: 150,
+      },
+      {
+        exerciseId: 'Bulgarian_Split_Squat',
+        targetSets: 3,
+        targetRepsMin: 8,
+        targetRepsMax: 10,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Kettlebell_Turkish_Get-Up',
+        targetSets: 3,
+        targetRepsMin: 3,
+        targetRepsMax: 5,
+        restSeconds: 90,
+      },
+      {
+        exerciseId: 'Dragon_Flag',
+        targetSets: 3,
+        targetRepsMin: 5,
+        targetRepsMax: 8,
+        restSeconds: 90,
       },
     ],
   },

@@ -8,6 +8,8 @@ export default defineConfig({
     allowedHosts: true,
   },
   preview: {
+    host: '127.0.0.1',
+    port: 4173,
     allowedHosts: true,
   },
   plugins: [

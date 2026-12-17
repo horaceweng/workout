@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { Exercise, WorkoutSession } from '../types';
-import { EQUIPMENT_LABELS, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
+import { EQUIPMENT_LABELS, LEVEL_META, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
 import {
   estimateOneRM,
   getExerciseImageUrl,
@@ -23,12 +23,6 @@ interface ExerciseDetailModalProps {
   onSaveVideoUrl: (exerciseId: string, url: string) => void;
   onClose: () => void;
 }
-
-const LEVEL_LABELS: Record<Exercise['level'], string> = {
-  beginner: '初階',
-  intermediate: '中階',
-  advanced: '進階',
-};
 
 export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
   exercise,
@@ -96,8 +90,10 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
             <span className="px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">
               器材：{EQUIPMENT_LABELS[exercise.equipment]}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">
-              難度：{LEVEL_LABELS[exercise.level]}
+            <span
+              className={`px-2.5 py-1 rounded-full border font-medium ${LEVEL_META[exercise.level].badgeClass}`}
+            >
+              難度：{LEVEL_META[exercise.level].label}
             </span>
             {exercise.secondaryMuscles.length > 0 && (
               <span className="px-2.5 py-1 rounded-full bg-zinc-800/70 text-zinc-400 border border-zinc-800">
