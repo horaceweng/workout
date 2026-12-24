@@ -18,9 +18,11 @@ import {
   DifficultyLevel,
   Exercise,
   LoggedExercise,
+  WeeklyFrequency,
   WorkoutPlanDay,
   WorkoutSession,
 } from '../types';
+import { FREQUENCY_LIST, FREQUENCY_SCHEDULES } from '../data/defaultPlans';
 import { EQUIPMENT_LABELS, LEVEL_META, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
 import {
   getLastExerciseSets,
@@ -30,6 +32,8 @@ import { ExerciseDetailModal } from './ExerciseDetailModal';
 
 interface WorkoutViewProps {
   plans: WorkoutPlanDay[];
+  selectedFrequency: WeeklyFrequency;
+  onSelectFrequency: (freq: WeeklyFrequency) => void;
   selectedLevel: DifficultyLevel | 'all';
   onSelectLevel: (level: DifficultyLevel | 'all') => void;
   exercises: Exercise[];
@@ -77,6 +81,8 @@ function playRestChime(): void {
 
 export const WorkoutView: React.FC<WorkoutViewProps> = ({
   plans,
+  selectedFrequency,
+  onSelectFrequency,
   selectedLevel,
   onSelectLevel,
   exercises,
@@ -144,16 +150,19 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
 
   // ==================== IDLE / START SCREEN ====================
   if (!draft) {
+    const freqPlans = plans.filter((p) => (p.frequency ?? 3) === selectedFrequency);
     const filteredPlans =
       selectedLevel === 'all'
-        ? plans
-        : plans.filter((p) => (p.level ?? 'intermediate') === selectedLevel);
+        ? freqPlans
+        : freqPlans.filter((p) => (p.level ?? 'intermediate') === selectedLevel);
+
+    const scheduleInfo = FREQUENCY_SCHEDULES[selectedFrequency];
 
     const levelOptions: Array<{ id: DifficultyLevel | 'all'; label: string }> = [
-      { id: 'all', label: '全部等級' },
       { id: 'beginner', label: '基礎' },
       { id: 'intermediate', label: '中階' },
       { id: 'advanced', label: '高階' },
+      { id: 'all', label: '全部' },
     ];
 
     return (
@@ -161,7 +170,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-zinc-100">今日訓練</h1>
-            <p className="text-xs text-zinc-400">選擇等級與課表一鍵開練，或開始自由訓練</p>
+            <p className="text-xs text-zinc-400">依每週可練天數與程度選擇課表，一鍵開練</p>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
             <Flame className="w-3.5 h-3.5 text-orange-400" />
@@ -177,14 +186,48 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
           開始空白自由訓練
         </button>
 
-        {/* Daily Plan Level Selector */}
+        {/* Step 1: Weekly Frequency Selector */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              今日課表等級
+              每週可練天數
+            </h2>
+            <span className="text-11 text-emerald-400 font-medium">
+              {scheduleInfo.muscleFrequency}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {FREQUENCY_LIST.map((freq) => {
+              const info = FREQUENCY_SCHEDULES[freq];
+              const isActive = selectedFrequency === freq;
+              return (
+                <button
+                  key={freq}
+                  onClick={() => onSelectFrequency(freq)}
+                  className={`py-2.5 px-2 rounded-xl border text-center transition ${
+                    isActive
+                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
+                      : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <div className="text-sm font-bold">{info.label}</div>
+                  <div className="text-[11px] mt-0.5 opacity-80 truncate">
+                    {freq === 3 ? '全身 A/B' : freq === 4 ? '上下肢' : '推拉腿+上下'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Step 2: Difficulty Level Selector */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              訓練難度
             </h2>
             <span className="text-11 text-zinc-500">
-              顯示 {filteredPlans.length} / {plans.length} 個課表
+              顯示 {filteredPlans.length} 個課表
             </span>
           </div>
           <div className="grid grid-cols-4 gap-2">
@@ -211,6 +254,18 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
           </div>
         </div>
 
+        {/* Schedule & Supercompensation Recovery Card */}
+        <div className="rounded-2xl bg-zinc-900/70 border border-zinc-800/90 p-3.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-zinc-200">{scheduleInfo.splitName}</span>
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 flex-shrink-0">
+              {scheduleInfo.recoveryWindow}
+            </span>
+          </div>
+          <p className="text-xs text-zinc-300 leading-relaxed">{scheduleInfo.weeklyPattern}</p>
+          <p className="text-[11px] text-zinc-400 leading-relaxed">{scheduleInfo.summary}</p>
+        </div>
+
         <div className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             我的訓練課表
@@ -218,13 +273,13 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
           {filteredPlans.length === 0 ? (
             <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 text-center space-y-3">
               <p className="text-sm text-zinc-400">
-                此等級目前沒有課表，可至「課表」分頁新增或恢復預設三級課表。
+                此天數與等級目前沒有課表，可至「課表」分頁新增或恢復預設課表。
               </p>
               <button
                 onClick={() => onSelectLevel('all')}
                 className="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-semibold"
               >
-                顯示全部等級
+                顯示此天數全部等級
               </button>
             </div>
           ) : (

@@ -9,12 +9,20 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { DifficultyLevel, Exercise, PlanExercise, WorkoutPlanDay } from '../types';
+import {
+  DifficultyLevel,
+  Exercise,
+  PlanExercise,
+  WeeklyFrequency,
+  WorkoutPlanDay,
+} from '../types';
 import { EQUIPMENT_LABELS, LEVEL_META, MUSCLE_META, MuscleSvgIcon } from './MuscleSvgIcon';
-import { DEFAULT_PLAN_DAYS } from '../data/defaultPlans';
+import { DEFAULT_PLAN_DAYS, FREQUENCY_LIST, FREQUENCY_SCHEDULES } from '../data/defaultPlans';
 
 interface PlanViewProps {
   plans: WorkoutPlanDay[];
+  selectedFrequency: WeeklyFrequency;
+  onSelectFrequency: (freq: WeeklyFrequency) => void;
   selectedLevel: DifficultyLevel | 'all';
   onSelectLevel: (level: DifficultyLevel | 'all') => void;
   exercises: Exercise[];
@@ -24,6 +32,8 @@ interface PlanViewProps {
 
 export const PlanView: React.FC<PlanViewProps> = ({
   plans,
+  selectedFrequency,
+  onSelectFrequency,
   selectedLevel,
   onSelectLevel,
   exercises,
@@ -68,6 +78,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
       id: `plan_${Date.now()}`,
       name: newDayName.trim(),
       level: newDayLevel,
+      frequency: selectedFrequency,
       focus: ['chest'],
       exercises: [],
     };
@@ -83,18 +94,25 @@ export const PlanView: React.FC<PlanViewProps> = ({
   const handleResetDefault = () => {
     if (
       window.confirm(
-        '確定要恢復預設的「基礎 / 中階 / 高階」三級課表嗎？目前的課表調整將會被覆蓋。',
+        '確定要恢復預設的「每週 3 / 4 / 5 天 × 基礎 / 中階 / 高階」完整課表嗎？目前的課表調整將會被覆蓋。',
       )
     ) {
       onUpdatePlans(DEFAULT_PLAN_DAYS);
-      setExpandedId(DEFAULT_PLAN_DAYS[0].id);
+      const firstMatch = DEFAULT_PLAN_DAYS.find(
+        (p) =>
+          (p.frequency ?? 3) === selectedFrequency &&
+          (selectedLevel === 'all' || p.level === selectedLevel),
+      );
+      setExpandedId(firstMatch?.id ?? DEFAULT_PLAN_DAYS[0].id);
     }
   };
 
+  const freqPlans = plans.filter((p) => (p.frequency ?? 3) === selectedFrequency);
   const visiblePlans =
     selectedLevel === 'all'
-      ? plans
-      : plans.filter((p) => (p.level ?? 'intermediate') === selectedLevel);
+      ? freqPlans
+      : freqPlans.filter((p) => (p.level ?? 'intermediate') === selectedLevel);
+  const scheduleInfo = FREQUENCY_SCHEDULES[selectedFrequency];
 
   const filteredPickerExercises = exercises.filter((ex) => {
     const q = pickerQuery.trim().toLowerCase();
@@ -130,14 +148,38 @@ export const PlanView: React.FC<PlanViewProps> = ({
         </div>
       </div>
 
+      {/* Frequency Selector */}
+      <div className="grid grid-cols-3 gap-2">
+        {FREQUENCY_LIST.map((freq) => {
+          const info = FREQUENCY_SCHEDULES[freq];
+          const isActive = selectedFrequency === freq;
+          return (
+            <button
+              key={freq}
+              onClick={() => onSelectFrequency(freq)}
+              className={`py-2.5 px-2 rounded-xl border text-center transition ${
+                isActive
+                  ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <div className="text-sm font-bold">{info.label}</div>
+              <div className="text-[11px] mt-0.5 opacity-80 truncate">
+                {freq === 3 ? '全身 A/B' : freq === 4 ? '上下肢' : '推拉腿+上下'}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Level Filter Tabs */}
       <div className="grid grid-cols-4 gap-2">
         {(
           [
-            { id: 'all', label: '全部等級' },
             { id: 'beginner', label: '基礎' },
             { id: 'intermediate', label: '中階' },
             { id: 'advanced', label: '高階' },
+            { id: 'all', label: '全部' },
           ] as Array<{ id: DifficultyLevel | 'all'; label: string }>
         ).map((opt) => {
           const isActive = selectedLevel === opt.id;
@@ -159,6 +201,18 @@ export const PlanView: React.FC<PlanViewProps> = ({
             </button>
           );
         })}
+      </div>
+
+      {/* Schedule & Supercompensation Recovery Card */}
+      <div className="rounded-2xl bg-zinc-900/70 border border-zinc-800/90 p-3.5 space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-zinc-200">{scheduleInfo.splitName}</span>
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 flex-shrink-0">
+            {scheduleInfo.muscleFrequency}
+          </span>
+        </div>
+        <p className="text-xs text-zinc-300 leading-relaxed">{scheduleInfo.weeklyPattern}</p>
+        <p className="text-[11px] text-zinc-400 leading-relaxed">{scheduleInfo.summary}</p>
       </div>
 
       {showNewDay && (

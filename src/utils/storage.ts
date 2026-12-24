@@ -3,18 +3,20 @@ import {
   DifficultyLevel,
   Exercise,
   LoggedSet,
+  WeeklyFrequency,
   WorkoutPlanDay,
   WorkoutSession,
 } from '../types';
 import { DEFAULT_PLAN_DAYS } from '../data/defaultPlans';
 
 const KEYS = {
-  PLANS: 'ironlog_plans_v1',
+  PLANS: 'ironlog_plans_v2',
   SESSIONS: 'ironlog_sessions_v1',
   ACTIVE_DRAFT: 'ironlog_active_draft_v1',
   CUSTOM_EXERCISES: 'ironlog_custom_exercises_v1',
   VIDEO_OVERRIDES: 'ironlog_video_overrides_v1',
-  PLAN_LEVEL_FILTER: 'ironlog_plan_level_v1',
+  PLAN_LEVEL_FILTER: 'ironlog_plan_level_v2',
+  PLAN_FREQUENCY_FILTER: 'ironlog_plan_freq_v1',
 } as const;
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -41,6 +43,7 @@ export function loadPlans(): WorkoutPlanDay[] {
   return saved.map((p) => ({
     ...p,
     level: p.level ?? 'intermediate',
+    frequency: p.frequency ?? 3,
   }));
 }
 
@@ -49,11 +52,21 @@ export function savePlans(plans: WorkoutPlanDay[]): void {
 }
 
 export function loadSelectedPlanLevel(): DifficultyLevel | 'all' {
-  return safeRead<DifficultyLevel | 'all'>(KEYS.PLAN_LEVEL_FILTER, 'all');
+  return safeRead<DifficultyLevel | 'all'>(KEYS.PLAN_LEVEL_FILTER, 'beginner');
 }
 
 export function saveSelectedPlanLevel(level: DifficultyLevel | 'all'): void {
   safeWrite(KEYS.PLAN_LEVEL_FILTER, level);
+}
+
+export function loadSelectedPlanFrequency(): WeeklyFrequency {
+  const saved = safeRead<number>(KEYS.PLAN_FREQUENCY_FILTER, 3);
+  if (saved === 3 || saved === 4 || saved === 5) return saved;
+  return 3;
+}
+
+export function saveSelectedPlanFrequency(freq: WeeklyFrequency): void {
+  safeWrite(KEYS.PLAN_FREQUENCY_FILTER, freq);
 }
 
 export function loadSessions(): WorkoutSession[] {

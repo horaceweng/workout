@@ -5,6 +5,7 @@ import {
   AppTab,
   DifficultyLevel,
   Exercise,
+  WeeklyFrequency,
   WorkoutPlanDay,
   WorkoutSession,
 } from './types';
@@ -14,12 +15,14 @@ import {
   loadActiveDraft,
   loadCustomExercises,
   loadPlans,
+  loadSelectedPlanFrequency,
   loadSelectedPlanLevel,
   loadSessions,
   loadVideoOverrides,
   saveActiveDraft,
   saveCustomExercises,
   savePlans,
+  saveSelectedPlanFrequency,
   saveSelectedPlanLevel,
   saveSessions,
   saveVideoOverride,
@@ -32,6 +35,9 @@ import { ProgressView } from './components/ProgressView';
 export function App() {
   const [tab, setTab] = useState<AppTab>('workout');
   const [plans, setPlans] = useState<WorkoutPlanDay[]>(() => loadPlans());
+  const [selectedFrequency, setSelectedFrequency] = useState<WeeklyFrequency>(() =>
+    loadSelectedPlanFrequency(),
+  );
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel | 'all'>(() =>
     loadSelectedPlanLevel(),
   );
@@ -52,6 +58,11 @@ export function App() {
   const handleUpdatePlans = (next: WorkoutPlanDay[]) => {
     setPlans(next);
     savePlans(next);
+  };
+
+  const handleSelectFrequency = (freq: WeeklyFrequency) => {
+    setSelectedFrequency(freq);
+    saveSelectedPlanFrequency(freq);
   };
 
   const handleSelectLevel = (level: DifficultyLevel | 'all') => {
@@ -146,6 +157,8 @@ export function App() {
         {tab === 'workout' && (
           <WorkoutView
             plans={plans}
+            selectedFrequency={selectedFrequency}
+            onSelectFrequency={handleSelectFrequency}
             selectedLevel={selectedLevel}
             onSelectLevel={handleSelectLevel}
             exercises={allExercises}
@@ -171,6 +184,8 @@ export function App() {
         {tab === 'plan' && (
           <PlanView
             plans={plans}
+            selectedFrequency={selectedFrequency}
+            onSelectFrequency={handleSelectFrequency}
             selectedLevel={selectedLevel}
             onSelectLevel={handleSelectLevel}
             exercises={allExercises}

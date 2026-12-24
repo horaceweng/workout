@@ -10,6 +10,19 @@ export type EquipmentType =
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
 
+export type WeeklyFrequency = 3 | 4 | 5;
+
+export interface FrequencyScheduleInfo {
+  frequency: WeeklyFrequency;
+  label: string;
+  shortLabel: string;
+  splitName: string;
+  weeklyPattern: string;
+  muscleFrequency: string;
+  recoveryWindow: string;
+  summary: string;
+}
+
 export interface Exercise {
   id: string;
   name: string;
@@ -38,6 +51,7 @@ export interface WorkoutPlanDay {
   id: string;
   name: string;
   level?: DifficultyLevel;
+  frequency?: WeeklyFrequency;
   focus: MuscleGroup[];
   exercises: PlanExercise[];
 }
